@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <!-- Cyan to Turquoise Mind Wave Gradient -->
+    <linearGradient id="mindo-cyan-grad" x1="6" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="50%" stop-color="#14B8A6" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+
+    <!-- Deep Blue to Turquoise Heart Connection Gradient -->
+    <linearGradient id="mindo-deep-blue-grad" x1="10" y1="12" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A" />
+      <stop offset="45%" stop-color="#0284C7" />
+      <stop offset="85%" stop-color="#2DD4BF" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+
+    <!-- Central Clarity Glow -->
+    <radialGradient id="mindo-core-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#67E8F9" stop-opacity="0.9" />
+      <stop offset="60%" stop-color="#06B6D4" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0" />
+    </radialGradient>
+
+    <filter id="mindo-soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#06B6D4" flood-opacity="0.25" />
+    </filter>
+  </defs>
+
+  <!-- Ambient Mind Orbital Ring -->
+  <circle cx="32" cy="32" r="28" stroke="url(#mindo-cyan-grad)" stroke-width="1.5" stroke-opacity="0.25" stroke-dasharray="3 4" />
+
+  <!-- The Mind Arc (Upper Cognitive Synapse Curve) -->
+  <path
+    d="M16 34C14 24 20 14 30 13C40 12 47 18 47 26C47 34 38 40 32 40C25 40 22 34 26 29C29 25 35 26 36 30"
+    stroke="url(#mindo-cyan-grad)"
+    stroke-width="3.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#mindo-soft-shadow)"
+  />
+
+  <!-- The Heart Harmonic Loop (Deep Blue & Turquoise Connection) -->
+  <path
+    d="M32 23C36 15 48 16 50 25C52 35 39 45 32 51C25 45 12 35 14 25C15 18 24 16 29 22"
+    stroke="url(#mindo-deep-blue-grad)"
+    stroke-width="3.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Central Synaptic Node (Connection Focal Point) -->
+  <circle cx="32" cy="32" r="6" fill="url(#mindo-core-glow)" />
+  <circle cx="32" cy="32" r="3" fill="#FFFFFF" />
+  <circle cx="32" cy="32" r="1.5" fill="#0891B2" />
+</svg>

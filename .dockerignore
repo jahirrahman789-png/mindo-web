@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.aistudio
+android
+backups
+*.log
+.env
+.env.*
+!.env.example
+.session-secret
+tmp

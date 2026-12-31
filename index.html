@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      (function() {
+        if (typeof window === 'undefined') return;
+
+        // 1. Safe Vite WebSocket: guarantees socket.readyState === WebSocket.OPEN immediately,
+        // preventing line 236 in @vite/client from ever entering rejectable promise
+        var _OrigWebSocket = window.WebSocket;
+        if (_OrigWebSocket) {
+          function SafeViteWebSocket(url, protocols) {
+            var target = new EventTarget();
+            this.addEventListener = target.addEventListener.bind(target);
+            this.removeEventListener = target.removeEventListener.bind(target);
+            this.dispatchEvent = target.dispatchEvent.bind(target);
+
+            this.url = String(url || '');
+            this.protocol = Array.isArray(protocols) ? protocols[0] || 'vite-hmr' : protocols || 'vite-hmr';
+            this.readyState = 1; // WebSocket.OPEN
+            this.binaryType = 'blob';
+            this.bufferedAmount = 0;
+            this.extensions = '';
+
+            var self = this;
+            setTimeout(function() {
+              var openEvent = new Event('open');
+              if (typeof self.onopen === 'function') self.onopen(openEvent);
+              self.dispatchEvent(openEvent);
+
+              var msgEvent = new MessageEvent('message', {
+                data: JSON.stringify({ type: 'connected' })
+              });
+              if (typeof self.onmessage === 'function') self.onmessage(msgEvent);
+              self.dispatchEvent(msgEvent);
+            }, 0);
+          }
+
+          SafeViteWebSocket.CONNECTING = 0;
+          SafeViteWebSocket.OPEN = 1;
+          SafeViteWebSocket.CLOSING = 2;
+          SafeViteWebSocket.CLOSED = 3;
+
+          SafeViteWebSocket.prototype.CONNECTING = 0;
+          SafeViteWebSocket.prototype.OPEN = 1;
+          SafeViteWebSocket.prototype.CLOSING = 2;
+          SafeViteWebSocket.prototype.CLOSED = 3;
+
+          SafeViteWebSocket.prototype.send = function(data) {
+            var self = this;
+            try {
+              var parsed = typeof data === 'string' ? JSON.parse(data) : null;
+              if (parsed && parsed.type === 'ping') {
+                setTimeout(function() {
+                  var pongEvent = new MessageEvent('message', {
+                    data: JSON.stringify({ type: 'pong' })
+                  });
+                  if (typeof self.onmessage === 'function') self.onmessage(pongEvent);
+                  self.dispatchEvent(pongEvent);
+                }, 10);
+              }
+            } catch (err) {}
+          };
+
+          SafeViteWebSocket.prototype.close = function() {
+            this.readyState = 3;
+            var closeEvent = new CloseEvent('close', { wasClean: true, code: 1000 });
+            if (typeof this.onclose === 'function') this.onclose(closeEvent);
+            this.dispatchEvent(closeEvent);
+          };
+
+          var MockedWS = function(url, protocols) {
+            var urlStr = String(url || '');
+            var protoStr = String(protocols || '');
+            if (protoStr.indexOf('vite') !== -1 || urlStr.indexOf('vite') !== -1 || urlStr.indexOf('run.app') !== -1 || urlStr.indexOf(window.location.host) !== -1) {
+              return new SafeViteWebSocket(url, protocols);
+            }
+            return new _OrigWebSocket(url, protocols);
+          };
+
+          MockedWS.CONNECTING = 0;
+          MockedWS.OPEN = 1;
+          MockedWS.CLOSING = 2;
+          MockedWS.CLOSED = 3;
+          MockedWS.prototype = SafeViteWebSocket.prototype;
+
+          window.WebSocket = MockedWS;
+        }
+
+        // 2. Global suppression for any unhandled WebSocket disconnection errors
+        window.addEventListener('error', function(e) {
+          if (e && e.message && e.message.indexOf('WebSocket') !== -1) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+          }
+        }, true);
+        window.addEventListener('unhandledrejection', function(e) {
+          if (e && e.reason && String(e.reason).indexOf('WebSocket') !== -1) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+          }
+        }, true);
+        if (typeof console !== 'undefined' && console.error) {
+          var _rawError = console.error;
+          console.error = function() {
+            var msg = arguments[0];
+            if (typeof msg === 'string' && msg.indexOf('WebSocket') !== -1) {
+              return;
+            }
+            _rawError.apply(console, arguments);
+          };
+        }
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>MINDO — Understand Minds, Connect Hearts</title>
+    <meta name="description" content="MINDO is a premium cross-platform messaging application designed to understand minds and connect hearts across mobile, tablet, and desktop." />
+    <meta property="og:title" content="MINDO — Understand Minds, Connect Hearts" />
+    <meta property="og:description" content="A premium cross-platform messaging application designed to understand minds and connect hearts." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#020617" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="MINDO" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+  </head>
+  <body class="min-h-full h-full w-full overscroll-none antialiased selection:bg-indigo-500 selection:text-white">
+    <div id="root" class="h-full w-full flex flex-col"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MINDO</string>
+    <string name="title_activity_main">MINDO</string>
+    <string name="package_name">com.mindo.app</string>
+    <string name="custom_url_scheme">com.mindo.app</string>
+</resources>

@@ -1,0 +1,360 @@
+/* MINDO Theme Tokens and Typography */
+:root {
+  --font-sans: 'Twemoji Country Flags', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  /* MINDO Core Colors */
+  --mindo-cyan: #06b6d4;
+  --mindo-turquoise: #14b8a6;
+  --mindo-deep-blue: #1e3a8a;
+  --mindo-royal-blue: #2563eb;
+  
+  /* Defaults: Original MINDO Blue & Cyan */
+  --bg-app: #030712;
+  --bg-surface: #0a1128;
+  --bg-surface-elevated: #0f1c3f;
+  --bg-hover: rgba(6, 182, 212, 0.08);
+  --border-app: rgba(6, 182, 212, 0.18);
+  --text-main: #f0fdfa;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --accent-color: #06b6d4;
+  --accent-hover: #22d3ee;
+  --accent-glow: rgba(6, 182, 212, 0.25);
+  --bubble-incoming: #0b1530;
+  --bubble-outgoing: linear-gradient(135deg, #0284c7, #0d9488);
+}
+
+/* Base Canvas Setup: Zero white voids across Android notch, status bar and navigation */
+html,
+body {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 1. Theme: Dark Mode (Pure Black Backgrounds, No Unwanted Colors) */
+.theme-dark,
+[data-theme="dark"] {
+  --bg-app: #000000;
+  --bg-surface: #000000;
+  --bg-surface-elevated: #09090b;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --border-app: #27272a;
+  --text-main: #ffffff;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
+  --accent-color: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-glow: transparent;
+  --bubble-incoming: #18181b;
+  --bubble-outgoing: #2563eb;
+}
+
+/* 2. Theme: Light Mode (Pure White Backgrounds, No Blue Glow) */
+.theme-light,
+[data-theme="light"] {
+  --bg-app: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f8fafc;
+  --bg-hover: rgba(15, 23, 42, 0.04);
+  --border-app: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-dim: #94a3b8;
+  --accent-color: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-glow: transparent;
+  --bubble-incoming: #f1f5f9;
+  --bubble-outgoing: #0284c7;
+}
+
+/* 3. Theme: Original Premium MINDO (Cyan, Turquoise & Deep Blue) - 100% UNTOUCHED */
+.theme-mindo,
+[data-theme="mindo"] {
+  --bg-app: #030712;
+  --bg-surface: #08112b;
+  --bg-surface-elevated: #0d1b40;
+  --bg-hover: rgba(6, 182, 212, 0.1);
+  --border-app: rgba(6, 182, 212, 0.2);
+  --text-main: #f0fdfa;
+  --text-muted: #99f6e4;
+  --text-dim: #64748b;
+  --accent-color: #06b6d4;
+  --accent-hover: #22d3ee;
+  --accent-glow: rgba(6, 182, 212, 0.3);
+  --bubble-incoming: #0d1b40;
+  --bubble-outgoing: linear-gradient(135deg, #0369a1, #0f766e);
+}
+
+/* ========================================================
+   LIGHT MODE DEEP THEMING (Pure White Canvas, No Blue Glow)
+   ======================================================== */
+.theme-light,
+.theme-light body,
+[data-theme="light"],
+[data-theme="light"] body {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Neutralize all blue/cyan halos, ambient glow, and cyan rings in Light Mode */
+.theme-light [class*="shadow-cyan-"],
+.theme-light [class*="shadow-sky-"],
+.theme-light [class*="shadow-blue-"],
+.theme-light [class*="shadow-teal-"] {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+.theme-light [class*="ring-cyan-"],
+.theme-light [class*="ring-sky-"] {
+  --tw-ring-color: #cbd5e1 !important;
+  box-shadow: 0 0 0 1px #e2e8f0 !important;
+}
+
+/* Light Mode: Base containers and wrappers override */
+.theme-light .bg-slate-950,
+.theme-light .bg-slate-900,
+.theme-light .bg-zinc-950,
+.theme-light .bg-black {
+  background-color: #ffffff !important;
+}
+
+.theme-light .bg-slate-950\/40,
+.theme-light .bg-slate-950\/80,
+.theme-light .bg-slate-900\/70,
+.theme-light .bg-slate-900\/80,
+.theme-light .bg-slate-900\/90,
+.theme-light .bg-slate-900\/95,
+.theme-light .bg-zinc-950\/70,
+.theme-light .bg-zinc-950\/80,
+.theme-light .bg-zinc-950\/90,
+.theme-light .bg-zinc-950\/95,
+.theme-light .bg-black\/50 {
+  background-color: rgba(255, 255, 255, 0.98) !important;
+}
+
+/* Light Mode: Subtle gray panels and inner surfaces */
+.theme-light .bg-slate-900\/40,
+.theme-light .bg-slate-800\/50,
+.theme-light .bg-slate-800\/80,
+.theme-light .bg-slate-800\/90 {
+  background-color: #f8fafc !important;
+}
+
+/* Light Mode: Clean light borders */
+.theme-light .border-slate-800,
+.theme-light .border-slate-800\/80,
+.theme-light .border-slate-800\/90,
+.theme-light .border-slate-800\/60,
+.theme-light .border-slate-700,
+.theme-light .border-slate-700\/80,
+.theme-light .border-slate-700\/60,
+.theme-light .border-slate-700\/50,
+.theme-light .border-zinc-800,
+.theme-light .border-zinc-900 {
+  border-color: #e2e8f0 !important;
+}
+
+/* Light Mode: Primary & Secondary Text */
+.theme-light h1,
+.theme-light h2,
+.theme-light h3,
+.theme-light h4,
+.theme-light .text-white,
+.theme-light .text-slate-100,
+.theme-light .text-slate-200 {
+  color: #0f172a !important;
+}
+
+.theme-light .text-slate-300,
+.theme-light .text-slate-400 {
+  color: #64748b !important;
+}
+
+/* Light Mode: Form inputs & search bars */
+.theme-light input[type="text"],
+.theme-light input[type="search"],
+.theme-light input[type="email"],
+.theme-light input[type="password"],
+.theme-light textarea {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+.theme-light input::placeholder,
+.theme-light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Light Mode: Incoming Message Bubble */
+.theme-light .bg-slate-900\/90.text-slate-100.border-slate-800\/90,
+.theme-light .message-bubble-incoming {
+  background-color: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+/* Light Mode: Outgoing Message Bubble (Solid clean blue, NO blue glow) */
+.theme-light .bg-gradient-to-r.from-cyan-600.to-teal-600 {
+  background: #0284c7 !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Light Mode: Navigation active state */
+.theme-light nav .bg-gradient-to-tr.from-cyan-600.to-teal-500 {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.1) !important;
+}
+
+/* ========================================================
+   DARK MODE DEEP THEMING (Pure Black Canvas, No Unwanted Colors)
+   ======================================================== */
+.theme-dark,
+.theme-dark body,
+[data-theme="dark"],
+[data-theme="dark"] body {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* Dark Mode: Pure Black Base Containers */
+.theme-dark .bg-slate-950,
+.theme-dark .bg-slate-900,
+.theme-dark .bg-zinc-950 {
+  background-color: #000000 !important;
+}
+
+.theme-dark .bg-slate-950\/40,
+.theme-dark .bg-slate-950\/80,
+.theme-dark .bg-slate-900\/70,
+.theme-dark .bg-slate-900\/80,
+.theme-dark .bg-slate-900\/90,
+.theme-dark .bg-slate-900\/95,
+.theme-dark .bg-zinc-950\/70,
+.theme-dark .bg-zinc-950\/80,
+.theme-dark .bg-zinc-950\/90,
+.theme-dark .bg-zinc-950\/95,
+.theme-dark .bg-black\/50 {
+  background-color: rgba(0, 0, 0, 0.98) !important;
+}
+
+/* Dark Mode: Pure Black & Dark Zinc Elevated Surfaces */
+.theme-dark .bg-slate-900\/40,
+.theme-dark .bg-slate-800\/50,
+.theme-dark .bg-slate-800\/80,
+.theme-dark .bg-slate-800\/90 {
+  background-color: #09090b !important;
+}
+
+/* Dark Mode: Sleek Zinc Borders (No Cyan / Blue) */
+.theme-dark .border-slate-800,
+.theme-dark .border-slate-800\/80,
+.theme-dark .border-slate-800\/90,
+.theme-dark .border-slate-800\/60,
+.theme-dark .border-slate-700,
+.theme-dark .border-slate-700\/80,
+.theme-dark .border-slate-700\/60,
+.theme-dark .border-slate-700\/50,
+.theme-dark .border-zinc-800,
+.theme-dark .border-zinc-900 {
+  border-color: #27272a !important;
+}
+
+/* Dark Mode: Form inputs */
+.theme-dark input[type="text"],
+.theme-dark input[type="search"],
+.theme-dark input[type="email"],
+.theme-dark input[type="password"],
+.theme-dark textarea {
+  background-color: #09090b !important;
+  color: #ffffff !important;
+  border-color: #27272a !important;
+}
+
+.theme-dark input::placeholder,
+.theme-dark textarea::placeholder {
+  color: #71717a !important;
+}
+
+/* Dark Mode: Incoming Message Bubble */
+.theme-dark .bg-slate-900\/90.text-slate-100.border-slate-800\/90,
+.theme-dark .message-bubble-incoming {
+  background-color: #18181b !important;
+  border-color: #27272a !important;
+  color: #ffffff !important;
+}
+
+/* Dark Mode: Outgoing Message Bubble (Solid royal blue, clean contrast, NO cyan glow) */
+.theme-dark .bg-gradient-to-r.from-cyan-600.to-teal-600 {
+  background: #2563eb !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Dark Mode: Neutralize unwanted colors and cyan/teal glowing halos */
+.theme-dark [class*="shadow-cyan-"],
+.theme-dark [class*="ring-cyan-"] {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.5) !important;
+  --tw-ring-color: transparent !important;
+}
+
+/* Application Container Colors mapping to CSS variables */
+.mindo-bg {
+  background-color: var(--bg-app);
+}
+
+.mindo-surface {
+  background-color: var(--bg-surface);
+}
+
+.mindo-surface-elevated {
+  background-color: var(--bg-surface-elevated);
+}
+
+.mindo-border {
+  border-color: var(--border-app);
+}
+
+.mindo-text {
+  color: var(--text-main);
+}
+
+.mindo-text-muted {
+  color: var(--text-muted);
+}
+
+/* Custom Scrollbar for smooth chat experiences */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
+}
+
+/* Touch & Mobile tap enhancements */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Safe area insets for notched mobile devices & modern Android gestures */
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+

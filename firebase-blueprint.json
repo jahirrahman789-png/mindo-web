@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile containing mindful identity and presence information",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique user identifier matching Firebase Auth UID"
+        },
+        "name": {
+          "type": "string",
+          "description": "User display name",
+          "maxLength": 64
+        },
+        "username": {
+          "type": "string",
+          "description": "Unique handle",
+          "pattern": "^[a-zA-Z0-9_]{3,30}$"
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address",
+          "format": "email"
+        },
+        "avatar": {
+          "type": "string",
+          "description": "Avatar image URL"
+        },
+        "statusMessage": {
+          "type": "string",
+          "description": "Mindful status quote or message",
+          "maxLength": 140
+        },
+        "presence": {
+          "type": "string",
+          "enum": ["online", "away", "focus", "offline"]
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short bio",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server timestamp of creation"
+        }
+      },
+      "required": ["id", "name", "username", "email", "presence"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct conversation or mindful community space",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique conversation ID"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["direct", "channel", "space"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Conversation title",
+          "maxLength": 100
+        },
+        "topic": {
+          "type": "string",
+          "description": "Guiding discussion topic",
+          "maxLength": 200
+        },
+        "creatorId": {
+          "type": "string",
+          "description": "UID of creator"
+        },
+        "participantIds": {
+          "type": "array",
+          "description": "List of user IDs participating"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "type", "title", "creatorId"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Mindful message within a conversation",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique message ID"
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "ID of parent conversation"
+        },
+        "senderId": {
+          "type": "string",
+          "description": "UID of sender"
+        },
+        "senderName": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "senderAvatar": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "description": "Sanitized text payload",
+          "maxLength": 4000
+        },
+        "timestamp": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sending", "sent", "delivered", "read"]
+        }
+      },
+      "required": ["id", "conversationId", "senderId", "senderName", "text"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Public and private user profiles"
+    },
+    "/conversations/{conversationId}": {
+      "schema": "Conversation",
+      "description": "Top-level conversation meta and participant list"
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Subcollection of chat messages"
+    }
+  }
+}

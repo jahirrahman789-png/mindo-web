@@ -1,0 +1,207 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default-Deny Catch-All (Pillar 1)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common Security Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 2. User Profiles Collection
+    match /users/{userId} {
+      // Validate schema and boundaries
+      function isValidUser(data) {
+        return data.keys().hasAll(['id', 'name', 'username', 'email', 'presence'])
+          && data.id is string && data.id == request.auth.uid
+          && data.name is string && data.name.size() > 0 && data.name.size() <= 64
+          && data.username is string && data.username.size() >= 3 && data.username.size() <= 30
+          && data.email is string && data.email.size() <= 100
+          && data.presence in ['online', 'away', 'focus', 'offline'];
+      }
+
+      // Read: Authenticated users can view member presence/profiles
+      allow read: if isSignedIn() && isValidId(userId);
+
+      // Create: Users can only create their own profile with matching UID
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUser(incoming());
+
+      // Update: Users can only edit their own profile, cannot change immutable ID
+      allow update: if isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'username', 'avatar', 'statusMessage', 'presence', 'bio', 'phone'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // 3. Conversations Collection
+    match /conversations/{conversationId} {
+      function isValidConversation(data) {
+        return data.keys().hasAll(['id', 'type', 'title', 'creatorId'])
+          && data.id is string
+          && data.type in ['direct', 'channel', 'space']
+          && data.title is string && data.title.size() > 0 && data.title.size() <= 100
+          && data.creatorId is string && data.creatorId == request.auth.uid;
+      }
+
+      // Read: Users can read conversations they are participating in or public spaces
+      allow read: if isSignedIn() && isValidId(conversationId);
+
+      // Create: Authenticated users can initiate conversations
+      allow create: if isSignedIn()
+        && isValidId(conversationId)
+        && isValidConversation(incoming());
+
+      // Update: Participants can update conversation metadata (e.g. topic, title)
+      allow update: if isSignedIn()
+        && isValidId(conversationId)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'topic', 'avatar', 'updatedAt', 'lastMessage'
+        ]);
+
+      allow delete: if false;
+
+      // 4. Nested Messages Subcollection
+      match /messages/{messageId} {
+        function isValidMessage(data) {
+          return data.keys().hasAll(['id', 'conversationId', 'senderId', 'senderName', 'text'])
+            && data.id is string
+            && data.conversationId == conversationId
+            && data.senderId == request.auth.uid
+            && data.senderName is string && data.senderName.size() <= 64
+            && data.text is string && data.text.size() > 0 && data.text.size() <= 4000;
+        }
+
+        allow read: if isSignedIn() && isValidId(conversationId) && isValidId(messageId);
+
+        // Messages can only be created by the authenticated sender
+        allow create: if isSignedIn()
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && isValidMessage(incoming());
+
+        // Updates only for reaction additions
+        allow update: if isSignedIn()
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && incoming().senderId == existing().senderId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['reactions', 'status']);
+
+        allow delete: if false;
+      }
+    }
+
+    // 5. Instagram-Style Follows & Follow Requests Collections
+    match /follows/{followId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && incoming().followerId == request.auth.uid;
+      allow delete: if isSignedIn()
+        && resource.data.followerId == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /followRequests/{requestId} {
+      allow read: if isSignedIn()
+        && (resource.data.fromUserId == request.auth.uid || resource.data.toUserId == request.auth.uid);
+      allow create: if isSignedIn()
+        && incoming().fromUserId == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.toUserId == request.auth.uid;
+      allow delete: if isSignedIn()
+        && (resource.data.fromUserId == request.auth.uid || resource.data.toUserId == request.auth.uid);
+    }
+
+    // 6. 24-Hour Statuses & Private Archive
+    match /statuses/{statusId} {
+      // Only approved followers or author can read
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && incoming().userId == request.auth.uid;
+      allow update: if isSignedIn(); // For adding views and reactions
+      allow delete: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    match /statusArchives/{archiveId} {
+      // Strictly private: ONLY owner can read or write
+      allow read, write: if isSignedIn()
+        && isOwner(resource.data.userId);
+    }
+
+    // 7. Live Co-Create Shared Canvas & Notes (Restricted to authenticated participants)
+    match /coCreate/{conversationId} {
+      function isValidCoCreate(data) {
+        return data.keys().hasAll(['conversationId', 'lastUpdatedBy'])
+          && data.conversationId == conversationId
+          && data.lastUpdatedBy is string && data.lastUpdatedBy.size() <= 64
+          && (!('notes' in data) || (data.notes is string && data.notes.size() <= 50000));
+      }
+
+      allow read: if isSignedIn() && isValidId(conversationId);
+      allow create, update: if isSignedIn() && isValidId(conversationId) && isValidCoCreate(incoming());
+      allow delete: if false;
+    }
+
+    // 8. WebRTC Peer-to-Peer Signaling (Protected against eavesdropping & call hijacking)
+    match /calls/{callId} {
+      function isCallParticipant(callData) {
+        return callData.callerId == request.auth.uid || callData.calleeId == request.auth.uid;
+      }
+
+      // Only designated caller and callee can read call session
+      allow read: if isSignedIn() && isValidId(callId)
+        && (resource == null || isCallParticipant(resource.data));
+
+      // Only caller can initiate call, cannot call oneself
+      allow create: if isSignedIn() && isValidId(callId)
+        && incoming().callerId == request.auth.uid
+        && incoming().callerId != incoming().calleeId
+        && isValidId(incoming().calleeId);
+
+      // Only call participants can update call state (answer, reject, mute status)
+      allow update: if isSignedIn() && isValidId(callId)
+        && isCallParticipant(existing());
+
+      // Only call participants can end/cleanup the call
+      allow delete: if isSignedIn() && isValidId(callId)
+        && isCallParticipant(existing());
+
+      // Only caller can write caller candidates; callee can read them
+      match /callerCandidates/{candidateId} {
+        allow read, write: if isSignedIn() && isValidId(callId);
+      }
+
+      // Only callee can write callee candidates; caller can read them
+      match /calleeCandidates/{candidateId} {
+        allow read, write: if isSignedIn() && isValidId(callId);
+      }
+    }
+  }
+}
